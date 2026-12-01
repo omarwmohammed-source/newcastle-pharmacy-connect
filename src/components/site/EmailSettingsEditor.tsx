@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Loader2, Mail, Save, Send } from "lucide-react";
+import { History, Loader2, Mail, Save, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getEmailSettings, updateEmailSettings } from "@/lib/email-settings.functions";
+import {
+  getEmailSettings,
+  getEmailSettingsHistory,
+  updateEmailSettings,
+  type EmailSettingsHistoryEntry,
+} from "@/lib/email-settings.functions";
 import { sendTestEmail } from "@/lib/email-test.functions";
 import type { EmailSettings, AuthEmailSection, EnquiryEmailSection } from "@/lib/email-settings-schema";
 
@@ -52,10 +56,12 @@ const TEMPLATE_VARIABLES: Record<TemplateKey, string[]> = {
 
 export function EmailSettingsEditor() {
   const load = useServerFn(getEmailSettings);
+  const loadHistory = useServerFn(getEmailSettingsHistory);
   const save = useServerFn(updateEmailSettings);
   const test = useServerFn(sendTestEmail);
 
   const [settings, setSettings] = useState<EmailSettings | null>(null);
+  const [history, setHistory] = useState<EmailSettingsHistoryEntry[]>([]);
   const [selected, setSelected] = useState<TemplateKey>("signup");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -63,13 +69,14 @@ export function EmailSettingsEditor() {
   const [testTo, setTestTo] = useState("");
 
   useEffect(() => {
-    load({})
-      .then((s) => {
+    Promise.all([load({}), loadHistory({}).catch(() => [])])
+      .then(([s, h]) => {
         setSettings(s);
+        setHistory(h);
       })
       .catch(() => toast.error("Couldn't load email settings"))
       .finally(() => setLoading(false));
-  }, [load]);
+  }, [load, loadHistory]);
 
   const updateSection = <K extends TemplateKey>(
     key: K,
@@ -90,6 +97,9 @@ export function EmailSettingsEditor() {
     try {
       await save({ data: settings });
       toast.success("Email settings saved");
+      loadHistory({})
+        .then((h) => setHistory(h))
+        .catch(() => undefined);
     } catch {
       toast.error("Couldn't save email settings");
     } finally {
@@ -326,6 +336,39 @@ export function EmailSettingsEditor() {
             ))}
           </div>
         </div>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <History className="h-4 w-4" />
+              Change history
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {history.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No edits recorded yet. Future saves will list who made the change and when.
+              </p>
+            ) : (
+              <ul className="divide-y text-sm">
+                {history.map((entry) => (
+                  <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                    <span className="font-medium text-foreground">
+                      {entry.changed_by_email ?? "Staff account"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(entry.changed_at).toLocaleString("en-GB", {
+                        timeZone: "Europe/London",
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -22,18 +22,19 @@ export type Database = {
           closing: string
           created_at: string
           created_by: string | null
-          design: Json
+          design: NonNullable<Json>
           footer: string
           heading: string
           id: string
           intro: string
           name: string
-          placeholders: Json
+          placeholders: NonNullable<Json>
           preview: string
           subheading: string
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           button_text?: string
@@ -41,13 +42,13 @@ export type Database = {
           closing?: string
           created_at?: string
           created_by?: string | null
-          design?: Json
+          design?: NonNullable<Json>
           footer?: string
           heading?: string
           id?: string
           intro?: string
           name: string
-          placeholders?: Json
+          placeholders?: NonNullable<Json>
           preview?: string
           subheading?: string
           subject?: string
@@ -60,13 +61,13 @@ export type Database = {
           closing?: string
           created_at?: string
           created_by?: string | null
-          design?: Json
+          design?: NonNullable<Json>
           footer?: string
           heading?: string
           id?: string
           intro?: string
           name?: string
-          placeholders?: Json
+          placeholders?: NonNullable<Json>
           preview?: string
           subheading?: string
           subject?: string
@@ -78,23 +79,52 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          settings: Json
+          settings: NonNullable<Json>
           settings_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           settings_key?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           settings_key?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      email_settings_history: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          changed_by_email: string | null
+          id: string
+          settings: NonNullable<Json>
+          settings_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_email?: string | null
+          id?: string
+          settings: NonNullable<Json>
+          settings_key?: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_email?: string | null
+          id?: string
+          settings?: NonNullable<Json>
+          settings_key?: string
         }
         Relationships: []
       }
@@ -116,6 +146,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           branch?: string
           consent?: boolean
@@ -159,6 +190,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

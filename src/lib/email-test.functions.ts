@@ -12,7 +12,12 @@ import { ReauthenticationEmail } from "@/lib/email-templates/reauthentication";
 import { NewEnquiryEmail } from "@/lib/email-templates/new-enquiry";
 import { EnquiryConfirmationEmail } from "@/lib/email-templates/enquiry-confirmation";
 import { getEmailSettingsForSending } from "@/lib/email-settings-loader";
-import type { EmailSettings, AuthEmailSection, EnquiryEmailSection } from "@/lib/email-settings-schema";
+import {
+  fillTemplate,
+  type EmailSettings,
+  type AuthEmailSection,
+  type EnquiryEmailSection,
+} from "@/lib/email-settings-schema";
 
 const SITE_NAME = "Newcastle Pharmacy Clinic";
 const SENDER_DOMAIN = "notify.pharmacy-clinic.com";
@@ -147,8 +152,9 @@ export const sendTestEmail = createServerFn({ method: "POST" })
 
     const html = await render(element);
     const text = await render(element, { plainText: true });
-    const subject =
+    const rawSubject =
       typeof content.subject === "string" ? content.subject : "Test email";
+    const subject = fillTemplate(rawSubject, MOCK_DATA[templateName]);
 
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("LOVABLE_API_KEY is not configured");
